@@ -1,49 +1,45 @@
 class Solution {
 public:
-    vector<int> vis, pathvis, safe;
-
-    bool dfs(vector<vector<int>>& graph, int node) {
-        vis[node] = 1;
-        pathvis[node] = 1;
-
-        for (int x : graph[node]) {
-
-            if (vis[x] == 0) {
-                if (dfs(graph, x)) {
-                    return true;
-                }
-            }
-            else if (pathvis[x] == 1) {
-                return true;
-            }
-        }
-
-        pathvis[node] = 0;
-        safe[node] = 1;
-
-        return false;
-    }
-
     vector<int> eventualSafeNodes(vector<vector<int>>& graph) {
         int n = graph.size();
 
-        vis.assign(n, 0);
-        pathvis.assign(n, 0);
-        safe.assign(n, 0);
+        vector<vector<int>> adj(n);
+        vector<int> indeg(n, 0);
 
-        for (int i = 0; i < n; i++) {
-            if (vis[i] == 0) {
-                dfs(graph, i);
+        // Reverse the graph
+        for(int i = 0; i < n; i++) {
+            for(int c : graph[i]) {
+                adj[c].push_back(i);
+                indeg[i]++;
+            }
+        }
+
+        queue<int> qu;
+
+        for(int i = 0; i < n; i++) {
+            if(indeg[i] == 0) {
+                qu.push(i);
             }
         }
 
         vector<int> ans;
 
-        for (int i = 0; i < n; i++) {
-            if (safe[i]) {
-                ans.push_back(i);
+        while(!qu.empty()) {
+            int x = qu.front();
+            qu.pop();
+
+            ans.push_back(x);
+
+            for(auto it : adj[x]) {
+                indeg[it]--;
+
+                if(indeg[it] == 0) {
+                    qu.push(it);
+                }
             }
         }
+
+        sort(ans.begin(), ans.end());
 
         return ans;
     }
