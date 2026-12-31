@@ -10,19 +10,24 @@ public:
             adj[times[i][0]].push_back({times[i][1], times[i][2]});
         }
 
-        queue<pair<int, int>> qu;
-        qu.push({k, 0});
+        priority_queue<pair<int, int>, 
+                       vector<pair<int, int>>, 
+                       greater<pair<int, int>>> pq;
 
-        while (!qu.empty()) {
-            auto [node, val] = qu.front();
-            qu.pop();
+        pq.push({0, k});
+
+        while (!pq.empty()) {
+            auto [val, node] = pq.top();
+            pq.pop();
+
+            if (val > dist[node]) continue;
 
             for (auto [nxt, add] : adj[node]) {
                 int hu = val + add;
 
                 if (dist[nxt] > hu) {
                     dist[nxt] = hu;
-                    qu.push({nxt, hu});
+                    pq.push({hu, nxt});
                 }
             }
         }
